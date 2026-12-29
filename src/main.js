@@ -175,6 +175,10 @@ function closeModal(id) {
   const m = $('#' + id);
   if (!m) return;
   m.hidden = true;
+  if (id === 'print-modal' && gifAnim) {
+    cancelAnimationFrame(gifAnim);
+    gifAnim = null;
+  }
 }
 $$('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
 $$('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
@@ -949,11 +953,33 @@ $('#timer-cycle-btn')?.addEventListener('click', () => {
   beep(700, 0.05);
 });
 
+let liveRing = [];
+function captureMiniFrame() {
+  const v = videoEl();
+  if (!v || !v.videoWidth) return null;
+  const cv = document.createElement('canvas');
+  cv.width = 320;
+  cv.height = Math.round((v.videoHeight / v.videoWidth) * 320) || 240;
+  const ctx = cv.getContext('2d');
+  if (state.mirror) { ctx.translate(cv.width, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(v, 0, 0, cv.width, cv.height);
+  return cv;
+}
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function countdown(seconds) {
   const ov = $('#countdown-overlay'), num = $('#countdown-num');
   if (!ov || !num || seconds <= 0) return;
   studioAudio.setDucking(true);
+  liveRing = [];
+  const sampleTimer = state.mode === 'camera'
+    ? setInterval(() => {
+        const mf = captureMiniFrame();
+        if (mf) {
+          liveRing.push(mf);
+          if (liveRing.length > 10) liveRing.shift();
+        }
+      }, 110)
+    : null;
   ov.hidden = false;
   try {
     for (let i = seconds; i >= 1; i--) {
@@ -965,6 +991,7 @@ async function countdown(seconds) {
       await wait(1000);
     }
   } finally {
+    if (sampleTimer) clearInterval(sampleTimer);
     ov.hidden = true;
     studioAudio.setDucking(false);
   }
@@ -988,12 +1015,14 @@ function captureFromVideo() {
   ctx.drawImage(v, 0, 0, cv.width, cv.height);
   return cv;
 }
-function makeSlot(srcCanvas) { return { src: srcCanvas, zoom: 1, panX: 0, panY: 0 }; }
+function makeSlot(srcCanvas, clip = null) { return { src: srcCanvas, zoom: 1, panX: 0, panY: 0, clip }; }
 async function snapOne(index) {
   const cv = captureFromVideo();
   if (!cv) return false;
   doFlash();
-  state.slots[index] = makeSlot(cv);
+  const clip = liveRing.length >= 3 ? [...liveRing] : null;
+  liveRing = [];
+  state.slots[index] = makeSlot(cv, clip);
   state.selected = index;
   buildSlots(); renderStrip(); updateHUD();
   return true;
@@ -1382,37 +1411,101 @@ $('#download-hd-btn')?.addEventListener('click', () => {
   $('#export-status').textContent = TXT.dlHd;
   beep(1040, 0.12);
 });
+function renderGifFrame(ctx, w, h, frameIdx) {
+  const tpl = TEMPLATES.find(t => t.id === state.template) || TEMPLATES[0];
+  const tone = tpl.tones[state.toneIdx] || tpl.tones[0];
+  const filterObj = FILTERS.find(f => f.id === state.filter) || FILTERS[0];
+  const slot = state.slots[frameIdx];
+
+  // Paper tone background matching selected template
+  ctx.save();
+  ctx.fillStyle = tone.bg || '#111111';
+  ctx.fillRect(0, 0, w, h);
+
+  // Inner photo viewport
+  const pad = 20;
+  const bottomBar = 68;
+  const fx = pad;
+  const fy = pad;
+  const fw = w - pad * 2;
+  const fh = h - pad - bottomBar;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(fx, fy, fw, fh);
+  ctx.clip();
+
+  if (state.backdrop && state.backdrop !== 'none') {
+    drawStudioBackdrop(ctx, fx, fy, fw, fh, state.backdrop);
+  } else {
+    ctx.fillStyle = '#181818';
+    ctx.fillRect(fx, fy, fw, fh);
+  }
+
+  const drawSource = slot ? ((state.backdrop && state.backdrop !== 'none' && slot.fg) ? slot.fg : slot.src) : null;
+  if (drawSource) {
+    const sw = drawSource.naturalWidth || drawSource.width || 1;
+    const sh = drawSource.naturalHeight || drawSource.height || 1;
+    const baseScale = Math.max(fw / sw, fh / sh) * (slot.zoom || 1);
+    const dw = sw * baseScale;
+    const dh = sh * baseScale;
+    const ox = fx + (fw - dw) / 2 + ((slot.panX || 0) * fw * 0.25);
+    const oy = fy + (fh - dh) / 2 + ((slot.panY || 0) * fh * 0.25);
+    ctx.filter = filterObj.css && filterObj.css !== 'none' ? filterObj.css : 'none';
+    ctx.drawImage(drawSource, ox, oy, dw, dh);
+    ctx.filter = 'none';
+  }
+  ctx.restore();
+
+  // Subtle editorial border around frame
+  ctx.strokeStyle = 'rgba(128,128,128,0.28)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fh - 1);
+
+  // Editorial bottom bar with brand mark + Leica red dot + frame counter
+  const barY = h - bottomBar;
+  ctx.fillStyle = tone.ink || '#FFFFFF';
+  ctx.font = 'italic 500 20px "Playfair Display", Georgia, serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('snapbooth', pad, barY + 34);
+  ctx.fillStyle = '#D92D20';
+  ctx.beginPath();
+  ctx.arc(pad + 102, barY + 29, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = tone.muted || '#A3A3A3';
+  ctx.font = '600 9px "Inter Tight", sans-serif';
+  ctx.fillText('STUDIO', pad + 112, barY + 32);
+
+  ctx.fillStyle = tone.ink || '#FFFFFF';
+  ctx.font = '700 12px "Space Mono", monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(`0${frameIdx + 1} / 0${state.shotCount}`, w - pad, barY + 33);
+
+  // Frame progress ticks along bottom
+  const dotY = barY + 50;
+  for (let i = 0; i < state.shotCount; i++) {
+    const segW = (fw - (state.shotCount - 1) * 6) / state.shotCount;
+    const sx = pad + i * (segW + 6);
+    ctx.fillStyle = i === frameIdx ? '#D92D20' : (tone.muted ? `${tone.muted}55` : 'rgba(160,160,160,0.35)');
+    ctx.fillRect(sx, dotY, segW, 3);
+  }
+  ctx.restore();
+}
+
 async function makeStripGifBlob() {
-  const base = document.createElement('canvas');
-  renderStripTo(base.getContext('2d'), 360, 1, getRenderOpts(1));
-  const w = base.width;
-  const h = base.height;
+  const w = 360;
+  const h = 450;
   const work = document.createElement('canvas');
   work.width = w;
   work.height = h;
   const ctx = work.getContext('2d', { willReadFrequently: true });
   const gif = GIFEncoder();
-  const slotBandH = Math.round((h * 0.78) / state.shotCount);
-  const slotTopStart = Math.round(h * 0.08);
   for (let frame = 0; frame < state.shotCount; frame++) {
-    ctx.drawImage(base, 0, 0);
-    // Subtle pulse highlight border around the active shot band
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(10, slotTopStart + frame * slotBandH, w - 20, slotBandH - 8);
-    ctx.restore();
-    // Crisp monochrome footer bar
-    ctx.fillStyle = 'rgba(0,0,0,0.78)';
-    ctx.fillRect(0, h - 40, w, 40);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 14px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(`SNAP BOOTH · 0${frame + 1} / 0${state.shotCount}`, w / 2, h - 15);
+    renderGifFrame(ctx, w, h, frame);
     const { data } = ctx.getImageData(0, 0, w, h);
     const palette = quantize(data, 256);
     const index = applyPalette(data, palette);
-    gif.writeFrame(index, w, h, { palette, delay: 650 });
+    gif.writeFrame(index, w, h, { palette, delay: 480 });
     await wait(0);
   }
   gif.finish();
@@ -1428,33 +1521,88 @@ $('#download-gif-btn')?.addEventListener('click', async () => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 });
 async function makeStripVideoBlob(seconds = 5) {
-  const cv = stripCanvas(false);
-  const stream = cv.captureStream(12);
-  const rec = window.MediaRecorder ? new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4' }) : null;
-  if (!rec) return { blob: null, url: cv.toDataURL('image/png') };
+  const width = 480;
+  const sf = 1.33;
+  const cv = document.createElement('canvas');
+  const baseOpts = getRenderOpts(sf);
+  renderStripTo(cv.getContext('2d'), width, sf, baseOpts);
+  const stream = cv.captureStream ? cv.captureStream(18) : null;
+  const mimeType = window.MediaRecorder
+    ? (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : MediaRecorder.isTypeSupported('video/webm')
+          ? 'video/webm'
+          : 'video/mp4')
+    : null;
+  if (!stream || !mimeType) return { blob: null, url: cv.toDataURL('image/png') };
+
+  const rec = new MediaRecorder(stream, { mimeType });
   const chunks = [];
-  rec.ondataavailable = e => chunks.push(e.data);
+  rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
   const done = new Promise(r => rec.onstop = r);
-  rec.start(200);
+  rec.start(160);
+
   const ctx = cv.getContext('2d');
-  const base = document.createElement('canvas');
-  base.width = cv.width; base.height = cv.height;
-  base.getContext('2d').drawImage(cv, 0, 0);
+  const hasLiveClip = state.slots.slice(0, state.shotCount).some(s => s && Array.isArray(s.clip) && s.clip.length >= 3);
   const start = Date.now();
+  const totalMs = seconds * 1000;
+
   await new Promise(res => {
     const tick = () => {
-      const t = (Date.now() - start) / 1000;
-      const frame = Math.floor(t * 2) % state.shotCount;
-      ctx.drawImage(base, 0, 0);
-      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, cv.height - 54, cv.width, 54);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 24px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`Frame ${frame + 1} / ${state.shotCount}`, cv.width / 2, cv.height - 20);
-      if (Date.now() - start < seconds * 1000) requestAnimationFrame(tick); else res();
+      const elapsed = Date.now() - start;
+      const t = elapsed / 1000;
+      const animatedSlots = state.slots.map((s, i) => {
+        if (!s) return null;
+        if (hasLiveClip && Array.isArray(s.clip) && s.clip.length >= 3) {
+          // Boomerang forward/reverse oscillation across each captured live burst clip
+          const len = s.clip.length;
+          const phase = ((t * 1.6 + i * 0.22) % 2);
+          const pingPong = phase <= 1 ? phase : (2 - phase);
+          const bi = Math.min(len - 1, Math.max(0, Math.floor(pingPong * (len - 1))));
+          return { ...s, src: s.clip[bi], fg: null };
+        }
+        // Smooth Ken Burns motion for static uploaded/demo photos
+        const zoomWave = 1 + 0.035 + Math.sin(t * 1.55 + i * 1.1) * 0.035;
+        const panWaveX = Math.cos(t * 1.15 + i * 0.9) * 0.04;
+        const panWaveY = Math.sin(t * 1.0 + i * 1.3) * 0.03;
+        return {
+          ...s,
+          zoom: (s.zoom || 1) * zoomWave,
+          panX: (s.panX || 0) + panWaveX,
+          panY: (s.panY || 0) + panWaveY,
+        };
+      });
+
+      renderStripTo(ctx, width, sf, { ...baseOpts, slots: animatedSlots });
+
+      // Minimal monochrome moving progress bar + REC dot
+      const prog = Math.min(1, elapsed / totalMs);
+      const barH = 26;
+      ctx.fillStyle = 'rgba(0,0,0,0.68)';
+      ctx.fillRect(0, cv.height - barH, cv.width, barH);
+      ctx.fillStyle = '#D92D20';
+      ctx.beginPath();
+      ctx.arc(16, cv.height - barH / 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 10px "Space Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(hasLiveClip ? 'LIVE STRIP' : 'ANIMATED STRIP', 28, cv.height - 9);
+      ctx.textAlign = 'right';
+      const activeF = (Math.floor(t * 1.6) % state.shotCount) + 1;
+      ctx.fillText(`0${activeF} / 0${state.shotCount}`, cv.width - 14, cv.height - 9);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, cv.height - 2, cv.width * prog, 2);
+
+      if (elapsed < totalMs) requestAnimationFrame(tick);
+      else res();
     };
     tick();
   });
-  rec.stop(); await done;
-  const blob = new Blob(chunks, { type: rec.mimeType });
+
+  rec.stop();
+  await done;
+  const blob = new Blob(chunks, { type: rec.mimeType || 'video/webm' });
   return { blob, url: URL.createObjectURL(blob) };
 }
 $('#download-video-btn')?.addEventListener('click', async () => {
@@ -1483,13 +1631,21 @@ $('#share-strip-btn')?.addEventListener('click', async () => {
   } catch (e) { $('#export-status').textContent = TXT.shareCancel; }
 });
 $('#print-sheet-btn')?.addEventListener('click', openPrintModal);
+let modalVideoUrl = null;
+let modalVideoBusy = false;
 function openPrintModal() {
   ensurePhotos(); renderStrip();
+  if (gifAnim) { cancelAnimationFrame(gifAnim); gifAnim = null; }
+  const vid = $('#printed-video-el');
+  if (modalVideoUrl) { URL.revokeObjectURL(modalVideoUrl); modalVideoUrl = null; }
+  if (vid) { vid.pause(); vid.removeAttribute('src'); vid.load(); vid.hidden = true; }
+  modalVideoBusy = false;
   const cv = stripCanvas(false);
   $('#printed-strip-img').src = cv.toDataURL('image/png');
   $('#printed-strip-img').hidden = false;
   $('#printed-gif-wrap').hidden = true;
-  $('#printed-video-el').hidden = true;
+  const st = $('#modal-save-status');
+  if (st) st.textContent = '';
   $$('.modal-tab-btn').forEach((b, i) => b.classList.toggle('is-active', i === 0));
   openModal('print-modal');
 }
@@ -1500,22 +1656,40 @@ function setPrintTab(tab) {
   $('#printed-strip-img').hidden = tab !== 'photo';
   $('#printed-gif-wrap').hidden = tab !== 'gif';
   const vid = $('#printed-video-el'); vid.hidden = tab !== 'video';
+  const st = $('#modal-save-status');
   if (gifAnim) { cancelAnimationFrame(gifAnim); gifAnim = null; }
+  if (tab === 'photo' && st) st.textContent = '';
   if (tab === 'gif') {
-    const cv = $('#printed-gif-canvas'); const ctx = cv.getContext('2d');
-    const base = stripCanvas(false); const t0 = Date.now();
+    if (st) st.textContent = '';
+    const cv = $('#printed-gif-canvas');
+    cv.width = 360;
+    cv.height = 450;
+    const ctx = cv.getContext('2d');
+    const t0 = Date.now();
     const tick = () => {
-      const frame = Math.floor((Date.now() - t0) / 700) % state.shotCount;
-      ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(base, 0, 0, cv.width, cv.height);
-      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(0, cv.height - 44, cv.width, 44);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`Frame ${frame + 1} / ${state.shotCount}`, cv.width / 2, cv.height - 16);
+      const frame = Math.floor((Date.now() - t0) / 480) % state.shotCount;
+      renderGifFrame(ctx, 360, 450, frame);
       gifAnim = requestAnimationFrame(tick);
     };
     tick();
   }
-  if (tab === 'video' && !vid.src) {
-    makeStripVideoBlob(5).then(({ url }) => { vid.src = url; vid.play().catch(() => {}); });
+  if (tab === 'video' && !modalVideoUrl && !modalVideoBusy) {
+    modalVideoBusy = true;
+    if (st) st.textContent = TXT.modalVidStart;
+    makeStripVideoBlob(5).then(({ blob, url }) => {
+      modalVideoBusy = false;
+      if (!blob) {
+        if (st) st.textContent = isEN ? 'Video preview not supported in this browser.' : 'Pratinjau video tidak didukung di browser ini.';
+        return;
+      }
+      modalVideoUrl = url;
+      vid.src = url;
+      vid.play().catch(() => {});
+      if (st) st.textContent = isEN ? 'Video ready — tap Download Video to save.' : 'Video siap diputar — tekan Download Video untuk simpan.';
+    }).catch(() => {
+      modalVideoBusy = false;
+      if (st) st.textContent = isEN ? 'Could not generate video.' : 'Gagal membuat video.';
+    });
   }
 }
 $('#modal-tab-photo')?.addEventListener('click', () => setPrintTab('photo'));
