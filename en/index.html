@@ -55,17 +55,38 @@
         <a href="/" data-lang="id">ID</a>
         <a href="/en/" data-lang="en" aria-current="true">EN</a>
       </span>
-      <button type="button" class="top-icon-btn" id="sound-toggle-btn" aria-pressed="true" aria-label="Sound">
+      <button type="button" class="top-icon-btn" id="sound-toggle-btn" aria-pressed="true" aria-expanded="false" aria-controls="audio-popover" aria-label="Studio Audio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
           <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
           <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
         </svg>
-        <span class="sound-text">On</span>
+        <span class="sound-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="sound-text">Audio</span>
       </button>
       <button type="button" class="top-cta-btn" id="top-start-btn">Start Booth</button>
     </div>
   </header>
+
+  <aside class="audio-popover" id="audio-popover" hidden aria-label="Studio Music Player">
+    <div class="audio-pop-head">
+      <span class="audio-pop-kicker"><span class="audio-pop-dot" aria-hidden="true"></span>STUDIO AUDIO</span>
+      <button type="button" class="audio-play-btn" id="audio-play-btn" aria-pressed="false">Play</button>
+    </div>
+    <div class="audio-track-list" id="audio-track-list" role="group" aria-label="Select background track"></div>
+    <div class="audio-controls">
+      <label class="audio-vol-row" for="audio-vol-range">
+        <span>Volume</span>
+        <input id="audio-vol-range" type="range" min="0" max="100" value="24">
+        <span class="audio-vol-val" id="audio-vol-label">24%</span>
+      </label>
+      <button type="button" class="audio-sfx-btn is-active" id="audio-sfx-toggle" aria-pressed="true">
+        <span>Camera SFX</span>
+        <span class="sfx-state">ON</span>
+      </button>
+    </div>
+    <p class="audio-status" id="audio-status" role="status"></p>
+  </aside>
 
   <div class="lang-hint" id="lang-hint" hidden>
     <a href="/">Lihat versi Indonesia</a>

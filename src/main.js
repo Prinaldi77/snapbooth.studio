@@ -3,6 +3,7 @@ import { BACKDROPS, drawStudioBackdrop, drawDemoSubjectLayer, getSegmentedForegr
 import { TEMPLATES, FILTERS, renderStripTo } from './templates.js';
 import { initLdrController } from './ldr.js';
 import { initHero3D } from './hero3d.js';
+import { initStudioAudio } from './audio.js';
 import { supabase, isSupabaseReady } from './supabase.js';
 import { GIFEncoder, quantize, applyPalette } from 'gifenc';
 
@@ -145,19 +146,10 @@ function initOnlinePresence() {
 }
 initOnlinePresence();
 
-// ---- Sound toggle
-let soundOn = true;
-$('#sound-toggle-btn')?.addEventListener('click', e => {
-  soundOn = !soundOn;
-  const btn = e.currentTarget;
-  btn.setAttribute('aria-pressed', String(soundOn));
-  const txt = btn.querySelector('.sound-text');
-  if (txt) txt.textContent = soundOn ? 'On' : 'Off';
-  btn.style.opacity = soundOn ? '1' : '0.55';
-  beep(soundOn ? 880 : 440, 0.07);
-});
+// ---- Mini Studio Audio Player (3 royalty-free tracks + SFX toggle + ducking)
+const studioAudio = initStudioAudio({ isEN });
 function beep(freq = 880, dur = 0.08) {
-  if (!soundOn) return;
+  if (!studioAudio.isSfxOn()) return;
   try {
     const C = window._ac ||= new (window.AudioContext || window.webkitAudioContext)();
     const o = C.createOscillator();
@@ -961,16 +953,21 @@ function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function countdown(seconds) {
   const ov = $('#countdown-overlay'), num = $('#countdown-num');
   if (!ov || !num || seconds <= 0) return;
+  studioAudio.setDucking(true);
   ov.hidden = false;
-  for (let i = seconds; i >= 1; i--) {
-    num.textContent = i;
-    num.style.animation = 'none';
-    void num.offsetWidth;
-    num.style.animation = '';
-    beep(600, 0.08);
-    await wait(1000);
+  try {
+    for (let i = seconds; i >= 1; i--) {
+      num.textContent = i;
+      num.style.animation = 'none';
+      void num.offsetWidth;
+      num.style.animation = '';
+      beep(600, 0.08);
+      await wait(1000);
+    }
+  } finally {
+    ov.hidden = true;
+    studioAudio.setDucking(false);
   }
-  ov.hidden = true;
 }
 function doFlash() {
   const f = $('#flash-curtain');
@@ -1578,9 +1575,15 @@ $('#flip-record-btn')?.addEventListener('click', async () => {
     $('#flip-status').textContent = TXT.flipDone;
   };
   const cnt = $('#flip-count'); cnt.hidden = false;
+  studioAudio.setDucking(true);
   flipRecorder.start(200);
-  for (let i = 5; i >= 1; i--) { cnt.textContent = i; beep(600, 0.08); await wait(1000); }
-  cnt.hidden = true; flipRecorder.stop();
+  try {
+    for (let i = 5; i >= 1; i--) { cnt.textContent = i; beep(600, 0.08); await wait(1000); }
+  } finally {
+    cnt.hidden = true;
+    flipRecorder.stop();
+    studioAudio.setDucking(false);
+  }
 });
 $('#flip-download-btn')?.addEventListener('click', () => {
   if (!flipUrl) return;
