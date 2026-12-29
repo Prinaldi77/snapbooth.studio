@@ -42,6 +42,9 @@ button { font-family: inherit; cursor: pointer; }
   gap: 16px;
 }
 .info-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--words);
@@ -49,6 +52,11 @@ button { font-family: inherit; cursor: pointer; }
   font-size: 14px;
   text-transform: uppercase;
   flex: none;
+}
+.info-logo-mark {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
 }
 .info-head-right { display: flex; gap: 12px; align-items: center; flex-wrap: nowrap; }
 .lang-switch {
