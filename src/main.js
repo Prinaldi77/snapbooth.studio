@@ -896,7 +896,7 @@ async function startCamera() {
   if (!navigator.mediaDevices?.getUserMedia) { showCamError(TXT.camUnavailable); return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+      video: { facingMode: { ideal: state.facing }, width: { ideal: 1920 }, height: { ideal: 1440 } },
       audio: false
     });
     state.stream = stream;
@@ -907,6 +907,7 @@ async function startCamera() {
     await v.play().catch(() => {});
     $('#viewfinder-box')?.classList.toggle('is-mirrored', state.mirror);
     if (card) card.hidden = true;
+    startLiveRing();
     updateShutter();
   } catch (e) {
     const denied = e && (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError');
@@ -920,6 +921,7 @@ function showCamError(msg) {
   updateShutter();
 }
 function stopCameraTracks() {
+  stopLiveRing();
   if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
   updateShutter();
 }
@@ -953,33 +955,43 @@ $('#timer-cycle-btn')?.addEventListener('click', () => {
   beep(700, 0.05);
 });
 
+// Continuous 20 fps Live Photo ring-buffer (1.2s pre-shutter + 0.6s post-shutter)
 let liveRing = [];
+let liveRingTimer = null;
 function captureMiniFrame() {
   const v = videoEl();
   if (!v || !v.videoWidth) return null;
   const cv = document.createElement('canvas');
-  cv.width = 320;
-  cv.height = Math.round((v.videoHeight / v.videoWidth) * 320) || 240;
+  cv.width = 480;
+  cv.height = Math.round((v.videoHeight / v.videoWidth) * 480) || 360;
   const ctx = cv.getContext('2d');
   if (state.mirror) { ctx.translate(cv.width, 0); ctx.scale(-1, 1); }
   ctx.drawImage(v, 0, 0, cv.width, cv.height);
   return cv;
+}
+function startLiveRing() {
+  stopLiveRing();
+  liveRing = [];
+  liveRingTimer = setInterval(() => {
+    if (!state.stream || state.mode !== 'camera') return;
+    const mf = captureMiniFrame();
+    if (mf) {
+      liveRing.push(mf);
+      if (liveRing.length > 24) liveRing.shift();
+    }
+  }, 50);
+}
+function stopLiveRing() {
+  if (liveRingTimer) {
+    clearInterval(liveRingTimer);
+    liveRingTimer = null;
+  }
 }
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function countdown(seconds) {
   const ov = $('#countdown-overlay'), num = $('#countdown-num');
   if (!ov || !num || seconds <= 0) return;
   studioAudio.setDucking(true);
-  liveRing = [];
-  const sampleTimer = state.mode === 'camera'
-    ? setInterval(() => {
-        const mf = captureMiniFrame();
-        if (mf) {
-          liveRing.push(mf);
-          if (liveRing.length > 10) liveRing.shift();
-        }
-      }, 110)
-    : null;
   ov.hidden = false;
   try {
     for (let i = seconds; i >= 1; i--) {
@@ -991,7 +1003,6 @@ async function countdown(seconds) {
       await wait(1000);
     }
   } finally {
-    if (sampleTimer) clearInterval(sampleTimer);
     ov.hidden = true;
     studioAudio.setDucking(false);
   }
@@ -1020,11 +1031,27 @@ async function snapOne(index) {
   const cv = captureFromVideo();
   if (!cv) return false;
   doFlash();
-  const clip = liveRing.length >= 3 ? [...liveRing] : null;
-  liveRing = [];
-  state.slots[index] = makeSlot(cv, clip);
+  const preFrames = liveRing.slice(-24);
+  const slot = makeSlot(cv, preFrames.length >= 2 ? preFrames : []);
+  state.slots[index] = slot;
   state.selected = index;
   buildSlots(); renderStrip(); updateHUD();
+  // Capture 0.6s post-shutter frames asynchronously for natural iPhone Live Photo feel
+  if (state.stream && state.mode === 'camera' && Array.isArray(slot.clip)) {
+    let added = 0;
+    const postTimer = setInterval(() => {
+      if (!state.stream || state.mode !== 'camera' || state.slots[index] !== slot || added >= 12) {
+        clearInterval(postTimer);
+        if (slot.clip && slot.clip.length < 4) slot.clip = null;
+        return;
+      }
+      const mf = captureMiniFrame();
+      if (mf) {
+        slot.clip.push(mf);
+        added++;
+      }
+    }, 50);
+  }
   return true;
 }
 function nextEmpty(from = 0) {
@@ -1382,11 +1409,11 @@ $('#strip-preview-canvas')?.addEventListener('click', e => {
   if (idx >= 0 && idx < state.shotCount) { state.selected = idx; buildSlots(); switchMobileStep('capture'); }
 });
 
-// ---- Downloads (including free HD 3×)
+// ---- Downloads (lossless PNG: 1080px standard / 1800px HD print quality)
 function stripCanvas(hd = false) {
   const cv = document.createElement('canvas');
-  const sf = hd ? 3 : 1.5;
-  renderStripTo(cv.getContext('2d'), hd ? 1080 : 540, sf, getRenderOpts(sf));
+  const sf = hd ? 5 : 3;
+  renderStripTo(cv.getContext('2d'), hd ? 1800 : 1080, sf, getRenderOpts(sf));
   return cv;
 }
 function downloadCanvas(cv, name) {
@@ -1521,12 +1548,12 @@ $('#download-gif-btn')?.addEventListener('click', async () => {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 });
 async function makeStripVideoBlob(seconds = 5) {
-  const width = 480;
-  const sf = 1.33;
+  const width = 540;
+  const sf = 1.5;
   const cv = document.createElement('canvas');
   const baseOpts = getRenderOpts(sf);
   renderStripTo(cv.getContext('2d'), width, sf, baseOpts);
-  const stream = cv.captureStream ? cv.captureStream(18) : null;
+  const stream = cv.captureStream ? cv.captureStream(20) : null;
   const mimeType = window.MediaRecorder
     ? (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
         ? 'video/webm;codecs=vp9'
@@ -1536,14 +1563,19 @@ async function makeStripVideoBlob(seconds = 5) {
     : null;
   if (!stream || !mimeType) return { blob: null, url: cv.toDataURL('image/png') };
 
-  const rec = new MediaRecorder(stream, { mimeType });
+  let rec;
+  try {
+    rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3500000 });
+  } catch (e) {
+    rec = new MediaRecorder(stream, { mimeType });
+  }
   const chunks = [];
   rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
   const done = new Promise(r => rec.onstop = r);
   rec.start(160);
 
   const ctx = cv.getContext('2d');
-  const hasLiveClip = state.slots.slice(0, state.shotCount).some(s => s && Array.isArray(s.clip) && s.clip.length >= 3);
+  const hasLiveClip = state.slots.slice(0, state.shotCount).some(s => s && Array.isArray(s.clip) && s.clip.length >= 4);
   const start = Date.now();
   const totalMs = seconds * 1000;
 
@@ -1553,18 +1585,20 @@ async function makeStripVideoBlob(seconds = 5) {
       const t = elapsed / 1000;
       const animatedSlots = state.slots.map((s, i) => {
         if (!s) return null;
-        if (hasLiveClip && Array.isArray(s.clip) && s.clip.length >= 3) {
-          // Boomerang forward/reverse oscillation across each captured live burst clip
-          const len = s.clip.length;
-          const phase = ((t * 1.6 + i * 0.22) % 2);
-          const pingPong = phase <= 1 ? phase : (2 - phase);
-          const bi = Math.min(len - 1, Math.max(0, Math.floor(pingPong * (len - 1))));
-          return { ...s, src: s.clip[bi], fg: null };
+        if (hasLiveClip && Array.isArray(s.clip) && s.clip.length >= 4) {
+          // Natural forward Live Photo playback (1.8s motion + 0.55s gentle hold on hero still)
+          const cycle = 2.35;
+          const phase = (t + i * 0.12) % cycle;
+          if (phase >= 1.8) {
+            return { ...s, fg: s.fg };
+          }
+          const idx = Math.min(s.clip.length - 1, Math.floor((phase / 1.8) * s.clip.length));
+          return { ...s, src: s.clip[idx], fg: null };
         }
-        // Smooth Ken Burns motion for static uploaded/demo photos
-        const zoomWave = 1 + 0.035 + Math.sin(t * 1.55 + i * 1.1) * 0.035;
-        const panWaveX = Math.cos(t * 1.15 + i * 0.9) * 0.04;
-        const panWaveY = Math.sin(t * 1.0 + i * 1.3) * 0.03;
+        // Clean smooth Ken Burns motion for static uploaded / demo photos
+        const zoomWave = 1 + 0.03 + Math.sin(t * 1.25 + i * 1.0) * 0.03;
+        const panWaveX = Math.cos(t * 0.95 + i * 0.85) * 0.032;
+        const panWaveY = Math.sin(t * 0.85 + i * 1.15) * 0.025;
         return {
           ...s,
           zoom: (s.zoom || 1) * zoomWave,
@@ -1573,26 +1607,8 @@ async function makeStripVideoBlob(seconds = 5) {
         };
       });
 
+      // Clean strip — NO black overlay bar covering the template design
       renderStripTo(ctx, width, sf, { ...baseOpts, slots: animatedSlots });
-
-      // Minimal monochrome moving progress bar + REC dot
-      const prog = Math.min(1, elapsed / totalMs);
-      const barH = 26;
-      ctx.fillStyle = 'rgba(0,0,0,0.68)';
-      ctx.fillRect(0, cv.height - barH, cv.width, barH);
-      ctx.fillStyle = '#D92D20';
-      ctx.beginPath();
-      ctx.arc(16, cv.height - barH / 2, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '700 10px "Space Mono", monospace';
-      ctx.textAlign = 'left';
-      ctx.fillText(hasLiveClip ? 'LIVE STRIP' : 'ANIMATED STRIP', 28, cv.height - 9);
-      ctx.textAlign = 'right';
-      const activeF = (Math.floor(t * 1.6) % state.shotCount) + 1;
-      ctx.fillText(`0${activeF} / 0${state.shotCount}`, cv.width - 14, cv.height - 9);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, cv.height - 2, cv.width * prog, 2);
 
       if (elapsed < totalMs) requestAnimationFrame(tick);
       else res();

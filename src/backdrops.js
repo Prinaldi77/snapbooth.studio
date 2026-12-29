@@ -403,8 +403,9 @@ export function drawDemoSubjectLayer(ctx, w, h, seed = 0, transparentBg = false)
 }
 
 // ============================================================ CLIENT-SIDE PERSON SEGMENTATION
-// Lazily loads MediaPipe Selfie Segmentation from CDN only when user applies a backdrop to real photos.
-// Falls back cleanly to a soft portrait vignette mask when offline or blocked.
+// Lazily loads MediaPipe Selfie Multiclass Segmenter (hair + face + body/hands/fingers + clothes + accessories)
+// with fallback to standard selfie_segmenter, 3x3 morphological closing to prevent finger/gap leaks,
+// and full-resolution alpha-matte compositing so subject stays razor-sharp.
 let segmenterPromise = null;
 
 async function loadSegmenter() {
@@ -414,17 +415,71 @@ async function loadSegmenter() {
       const vision = await mod.FilesetResolver.forVisionTasks(
         'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
       );
-      return mod.ImageSegmenter.createFromOptions(vision, {
-        baseOptions: {
-          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
-        },
-        outputCategoryMask: false,
-        outputConfidenceMasks: true,
-        runningMode: 'IMAGE',
-      });
+      try {
+        return await mod.ImageSegmenter.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float16/latest/selfie_multiclass_256x256.tflite',
+          },
+          outputCategoryMask: false,
+          outputConfidenceMasks: true,
+          runningMode: 'IMAGE',
+        });
+      } catch (e) {
+        return await mod.ImageSegmenter.createFromOptions(vision, {
+          baseOptions: {
+            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+          },
+          outputCategoryMask: false,
+          outputConfidenceMasks: true,
+          runningMode: 'IMAGE',
+        });
+      }
     })();
   }
   return segmenterPromise;
+}
+
+// Fast 1-pass 3x3 morphological closing (dilate -> erode) to heal tiny holes on fingers/hands
+function closeMaskGaps(src, w, h) {
+  const dilated = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - 1);
+    const y1 = Math.min(h - 1, y + 1);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - 1);
+      const x1 = Math.min(w - 1, x + 1);
+      let mx = 0;
+      for (let yy = y0; yy <= y1; yy++) {
+        const row = yy * w;
+        for (let xx = x0; xx <= x1; xx++) {
+          const v = src[row + xx];
+          if (v > mx) mx = v;
+        }
+      }
+      dilated[y * w + x] = mx;
+    }
+  }
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - 1);
+    const y1 = Math.min(h - 1, y + 1);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - 1);
+      const x1 = Math.min(w - 1, x + 1);
+      let mn = 1;
+      for (let yy = y0; yy <= y1; yy++) {
+        const row = yy * w;
+        for (let xx = x0; xx <= x1; xx++) {
+          const v = dilated[row + xx];
+          if (v < mn) mn = v;
+        }
+      }
+      const idx = y * w + x;
+      // Blend 0.35 closed + 0.65 original to bridge micro-holes without bloating silhouette
+      out[idx] = src[idx] * 0.65 + mn * 0.35;
+    }
+  }
+  return out;
 }
 
 function buildSoftFallbackMask(src) {
@@ -450,12 +505,15 @@ export async function getSegmentedForeground(slot, onStatus) {
   if (slot.fg) return slot.fg;
   if (!slot.src) return null;
 
+  let result = null;
   try {
     if (onStatus) onStatus('loading');
     const seg = await loadSegmenter();
     const sw = slot.src.width || slot.src.naturalWidth || 640;
     const sh = slot.src.height || slot.src.naturalHeight || 480;
-    const maxDim = 640;
+
+    // Analyze mask on a fast 512px canvas while compositing back onto FULL native resolution
+    const maxDim = 512;
     const sc = Math.min(1, maxDim / Math.max(sw, sh));
     const tw = Math.max(1, Math.round(sw * sc));
     const th = Math.max(1, Math.round(sh * sc));
@@ -463,29 +521,76 @@ export async function getSegmentedForeground(slot, onStatus) {
     const work = document.createElement('canvas');
     work.width = tw; work.height = th;
     const wctx = work.getContext('2d');
+    wctx.imageSmoothingEnabled = true;
+    wctx.imageSmoothingQuality = 'high';
     wctx.drawImage(slot.src, 0, 0, tw, th);
 
-    const result = seg.segment(work);
+    result = seg.segment(work);
     const masks = result?.confidenceMasks;
     if (!masks || !masks.length) {
       slot.fg = buildSoftFallbackMask(slot.src);
       return slot.fg;
     }
-    const conf = masks[masks.length - 1].getAsFloat32Array();
-    const imgData = wctx.getImageData(0, 0, tw, th);
-    const px = imgData.data;
-    for (let i = 0; i < conf.length; i++) {
-      // Smooth threshold edge for cleaner cutout
-      const v = conf[i];
-      const alpha = Math.max(0, Math.min(1, (v - 0.35) / 0.3));
-      px[i * 4 + 3] = Math.round(alpha * 255);
+
+    // Multiclass model outputs 6 masks where index 0 = background;
+    // 1 - background preserves hair, face, body, hands/fingers, clothes & accessories together.
+    const raw = new Float32Array(tw * th);
+    if (masks.length > 2) {
+      const bg = masks[0].getAsFloat32Array();
+      for (let i = 0; i < raw.length; i++) raw[i] = Math.max(0, Math.min(1, 1 - bg[i]));
+    } else {
+      const fg = masks[masks.length - 1].getAsFloat32Array();
+      raw.set(fg);
     }
-    wctx.putImageData(imgData, 0, 0);
-    slot.fg = work;
+
+    const smoothed = closeMaskGaps(raw, tw, th);
+
+    // Draw alpha matte onto small mask canvas
+    const maskCv = document.createElement('canvas');
+    maskCv.width = tw; maskCv.height = th;
+    const mctx = maskCv.getContext('2d');
+    const maskImg = mctx.createImageData(tw, th);
+    const mpx = maskImg.data;
+    for (let i = 0; i < smoothed.length; i++) {
+      // Finger-preserving gentle alpha ramp
+      const alpha = Math.max(0, Math.min(1, (smoothed[i] - 0.18) / 0.34));
+      const a = Math.round(alpha * 255);
+      const o = i * 4;
+      mpx[o] = 255;
+      mpx[o + 1] = 255;
+      mpx[o + 2] = 255;
+      mpx[o + 3] = a;
+    }
+    mctx.putImageData(maskImg, 0, 0);
+
+    // Upscale feathered alpha matte to FULL native source resolution
+    const alphaCv = document.createElement('canvas');
+    alphaCv.width = sw; alphaCv.height = sh;
+    const actx = alphaCv.getContext('2d');
+    actx.imageSmoothingEnabled = true;
+    actx.imageSmoothingQuality = 'high';
+    try { actx.filter = 'blur(1.4px)'; } catch (e) {}
+    actx.drawImage(maskCv, 0, 0, sw, sh);
+    try { actx.filter = 'none'; } catch (e) {}
+
+    // Composite full-resolution original photo with feathered alpha matte
+    const out = document.createElement('canvas');
+    out.width = sw; out.height = sh;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
+    octx.drawImage(slot.src, 0, 0, sw, sh);
+    octx.globalCompositeOperation = 'destination-in';
+    octx.drawImage(alphaCv, 0, 0, sw, sh);
+    octx.globalCompositeOperation = 'source-over';
+
+    slot.fg = out;
     return slot.fg;
   } catch (e) {
     slot.fg = buildSoftFallbackMask(slot.src);
     if (onStatus) onStatus('fallback');
     return slot.fg;
+  } finally {
+    try { result?.close?.(); } catch (e) {}
   }
 }

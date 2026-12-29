@@ -180,6 +180,8 @@ function drawCover(ctx, src, x, y, w, h, slot, filterCss) {
   const panY = slot ? slot.panY * h * 0.18 : 0;
   const dx = x + (w - dw) / 2 + panX;
   const dy = y + (h - dh) / 2 + panY;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   try { ctx.filter = filterCss || 'none'; } catch (e) {}
   ctx.drawImage(src, dx, dy, dw, dh);
   try { ctx.filter = 'none'; } catch (e) {}
