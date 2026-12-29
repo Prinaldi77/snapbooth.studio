@@ -13,7 +13,9 @@
   --radius-card: 28px;
   --radius-row: 18px;
   --font-sans: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --accent-red: #D92D20;
 }
 
 * { box-sizing: border-box; }
@@ -45,18 +47,56 @@ button { font-family: inherit; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
   color: var(--words);
   text-decoration: none;
-  font-size: 14px;
-  text-transform: uppercase;
   flex: none;
 }
 .info-logo-mark {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
+  display: block;
+}
+.info-logo-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1;
+}
+.info-logo-title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--words);
+  line-height: 0.96;
+}
+.info-logo-title em {
+  font-style: italic;
+  font-weight: 400;
+}
+.info-logo-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: rgba(255, 255, 255, 0.72);
+  text-transform: uppercase;
+}
+.info-logo-line {
+  width: 34px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.32);
+}
+.info-logo-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  flex: none;
 }
 .info-head-right { display: flex; gap: 12px; align-items: center; flex-wrap: nowrap; }
 .lang-switch {

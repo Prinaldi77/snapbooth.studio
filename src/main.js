@@ -2,6 +2,7 @@
 import { BACKDROPS, drawStudioBackdrop, drawDemoSubjectLayer, getSegmentedForeground } from './backdrops.js';
 import { TEMPLATES, FILTERS, renderStripTo } from './templates.js';
 import { initLdrController } from './ldr.js';
+import { initHero3D } from './hero3d.js';
 import { supabase, isSupabaseReady } from './supabase.js';
 import { GIFEncoder, quantize, applyPalette } from 'gifenc';
 
@@ -381,12 +382,14 @@ function setExploreMode(on, scrollToWall = false) {
   }
 }
 
+let hero3d = null;
 function showView(id) {
   ['view-landing', 'view-studio', 'view-flipbook'].forEach(v => {
     const el = $('#' + v);
     if (el) el.hidden = (v !== id);
   });
   if (switchEl) switchEl.style.visibility = id === 'view-landing' ? 'visible' : 'hidden';
+  if (hero3d) hero3d.setActive(id === 'view-landing');
   if (id === 'view-landing') {
     requestAnimationFrame(() => updateScrollChoreography());
   }
@@ -595,25 +598,20 @@ const FLY_ANCHORS = [
 ];
 
 function initLandingShowcase() {
-  buildWordmark('SNAPBOOTH');
   showcaseCache = SHOWCASE_ITEMS.map((item, idx) => ({
     ...item,
     tallUrl: renderShowcaseDataURL(item, idx + 1, false),
     wideUrl: renderShowcaseDataURL(item, idx + 3, true),
   }));
 
-  const flyLayer = $('#fly-layer');
-  if (flyLayer) {
-    flyLayer.innerHTML = '';
-    flyEls = FLY_ANCHORS.map((cfg, i) => {
-      const item = showcaseCache[i % showcaseCache.length];
-      const d = document.createElement('div');
-      const img = document.createElement('img');
-      img.src = item.tallUrl;
-      img.alt = item.title;
-      d.appendChild(img);
-      flyLayer.appendChild(d);
-      return { el: d, ...cfg, phase: i * 0.03 };
+  const heroCanvas = $('#hero-3d-canvas');
+  if (heroCanvas) {
+    hero3d = initHero3D({
+      canvas: heroCanvas,
+      textures: showcaseCache.map(item => item.tallUrl),
+      boostButton: $('#hero-boost-btn'),
+      heroEl: $('#top'),
+      isPausedFn: prefersReduced,
     });
   }
 
@@ -734,28 +732,14 @@ function updateScrollChoreography() {
   const vh = window.innerHeight;
   const reduced = prefersReduced();
 
-  // 1. Hero flying cards (framing wordmark, flying outward on scroll)
+  // 1. Hero Three.js 3D tunnel scroll progress & GPU auto-pause when scrolled past
   const hero = $('#top');
-  if (hero && flyEls.length) {
+  if (hero && hero3d) {
     const r = hero.getBoundingClientRect();
     const span = Math.max(1, hero.offsetHeight - vh);
-    const p = reduced ? 0.05 : clamp01(-r.top / span);
-    const isNarrow = vw < 640;
-    flyEls.forEach((f, idx) => {
-      if (isNarrow && idx > 5) { f.el.style.opacity = '0'; return; }
-      const lp = clamp01((p - f.phase * 0.25) / 0.9);
-      const ease = 1 - Math.pow(1 - lp, 3);
-      const cw = Math.max(68, Math.min(164, vw * f.w));
-      const ch = cw * 1.32;
-      const cx = (f.sx + (f.ex - f.sx) * ease) * vw - cw / 2;
-      const cy = (f.sy + (f.ey - f.sy) * ease) * vh - ch / 2;
-      const sc = reduced ? 0.85 : (0.78 + ease * 0.42);
-      const op = reduced ? 0.45 : Math.max(0, 0.82 - Math.max(0, lp - 0.52) / 0.48);
-      f.el.style.width = `${cw}px`;
-      f.el.style.height = `${ch}px`;
-      f.el.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${sc}) rotate(${f.tilt * (0.6 + ease * 0.6)}deg)`;
-      f.el.style.opacity = op.toFixed(3);
-    });
+    const p = reduced ? 0 : clamp01(-r.top / span);
+    hero3d.setScrollProgress(p);
+    hero3d.setActive(r.bottom > -40);
   }
 
   // 2. Headline reveal + sweeping strip ribbon (strictly behind text at z-index 12)
