@@ -1,0 +1,513 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Snap Booth — Free Online Photo Booth in Your Browser</title>
+<meta name="description" content="Free online photo booth in your browser. Use your camera or upload photos, pick a strip template, filter, and backdrop, then download your HD photo strip.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Snap Booth">
+<meta property="og:title" content="Snap Booth — Free Online Photo Booth in Your Browser">
+<meta property="og:description" content="12 editorial templates, 14 studio backdrops, film filters, and real-time LDR Mode. Free HD photo strip & GIF exports right in your browser.">
+<meta property="og:image" content="https://snapbooth.studio/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Snap Booth — Free Online Photo Booth in Your Browser">
+<meta name="twitter:description" content="12 editorial templates, 14 studio backdrops, film filters, and real-time LDR Mode. Free HD photo strip & GIF exports.">
+<meta name="twitter:image" content="https://snapbooth.studio/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <!-- FIXED TOP BAR -->
+  <header class="bar">
+    <div class="bar-left">
+      <button type="button" class="mark" id="nav-home-btn" aria-label="Return to Snap Booth home">
+        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="2" y="2" width="22" height="22" rx="5"/>
+          <rect x="6.5" y="5.5" width="13" height="6.5" rx="1.5"/>
+          <rect x="6.5" y="14" width="13" height="6.5" rx="1.5"/>
+        </svg>
+        <span class="mark-label">SNAP BOOTH</span>
+      </button>
+    </div>
+
+    <div class="switch" role="group" aria-label="View mode">
+      <button type="button" id="mCreate" aria-pressed="true"><span>Booth</span></button>
+      <button type="button" id="mExplore" aria-pressed="false"><span>Gallery</span></button>
+    </div>
+
+    <div class="top-utilities">
+      <span class="live-badge"><span class="live-dot"></span><span><strong id="live-count">1</strong> <span class="live-label-text">online</span></span></span>
+      <span class="lang-switch" role="group" aria-label="Language / Bahasa">
+        <a href="/" data-lang="id">ID</a>
+        <a href="/en/" data-lang="en" aria-current="true">EN</a>
+      </span>
+      <button type="button" class="top-icon-btn" id="sound-toggle-btn" aria-pressed="true" aria-label="Sound">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <span class="sound-text">On</span>
+      </button>
+      <button type="button" class="top-cta-btn" id="top-start-btn">Start Booth</button>
+    </div>
+  </header>
+
+  <div class="lang-hint" id="lang-hint" hidden>
+    <a href="/">Lihat versi Indonesia</a>
+    <button type="button" id="lang-hint-x" aria-label="Close">×</button>
+  </div>
+
+  <!-- LANDING -->
+  <main id="view-landing" class="view-landing">
+    <!-- 1. OPENING -->
+    <section class="hero" id="top">
+      <div class="open">
+        <h1 class="vh">Snap Booth — Free Online Photo Booth in Your Browser</h1>
+        <div class="word" id="wordmark" aria-hidden="true"></div>
+        <div class="fly" id="fly-layer" aria-hidden="true"></div>
+
+        <p class="note n0">Camera or<br>gallery upload</p>
+        <p class="note n1">Free HD strips<br>in browser</p>
+        <p class="note n2">Local privacy<br>on your device</p>
+
+        <div class="cta">
+          <button type="button" class="pill" id="booth-enter-btn">
+            <span>Start Booth</span>
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg>
+          </button>
+          <button type="button" class="pill pill-ghost" id="landing-upload-btn">Upload</button>
+        </div>
+
+        <p class="pitch">Free online<br>photo booth in<br>your browser</p>
+        <p class="strap"><i>01</i><span>No install · No sign-up · Local privacy</span></p>
+
+        <ul class="tags">
+          <li class="star" aria-hidden="true"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 0l1.5 4.5L12 6 7.5 7.5 6 12 4.5 7.5 0 6l4.5-1.5Z"/></svg></li>
+          <li>Camera &amp; Upload</li>
+          <li class="brk" aria-hidden="true"></li>
+          <li>LDR 2–4 People</li>
+          <li>Flipbook 5s</li>
+        </ul>
+
+        <p class="still" aria-hidden="true">Scroll down ↓</p>
+      </div>
+    </section>
+
+    <!-- 2. HEADLINE & RIBBON -->
+    <section class="how" id="how">
+      <div class="stage">
+        <div class="ribbon-layer" id="ribbon-layer" aria-hidden="true"></div>
+        <h2 class="big" id="big-headline">
+          <span class="ln"><span class="in">Strips that</span></span>
+          <span class="ln"><span class="in">make moments</span></span>
+          <span class="ln"><span class="in">last forever</span></span>
+        </h2>
+        <a class="side" href="#explore" id="side-gallery-link">
+          <span class="ring" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg></span>
+          <span class="lines">Browse<br>strip<br>gallery</span>
+        </a>
+        <p class="capL lines">Filters, paper, and backdrops&#10;tuned frame by frame.</p>
+        <p class="capR lines">Export HD PNG, GIF,&#10;or 5-second video.</p>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE STRIP WALL & TEMPLATE/MODE HUB -->
+    <section class="make" id="create">
+      <div class="wall" id="explore" aria-label="Snap Booth strip template gallery"></div>
+      <div class="dim"></div>
+      <div class="dim2"></div>
+
+      <div class="desk">
+        <h2 class="lines" id="wt">What strip&#10;will you make?</h2>
+        <p id="wp">Search a template or filter style, or launch a booth mode directly.</p>
+
+        <form class="box" id="form" autocomplete="off">
+          <label class="vh" for="prompt">Search strip template or filter</label>
+          <input id="prompt" type="text" maxlength="120" enterkeyhint="search" placeholder="Search: mono, vintage, love, denim…">
+          <button class="pill" type="submit" id="prompt-submit">Search</button>
+          <span class="run" aria-hidden="true"><i></i></span>
+        </form>
+
+        <div class="chips" role="group" aria-label="Choose booth mode">
+          <button type="button" class="chip-action chip-action-primary" id="landing-camera-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Camera</span>
+          </button>
+          <button type="button" class="chip-action" id="hub-upload-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload</span>
+          </button>
+          <button type="button" class="chip-action" id="ldr-create-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>LDR Mode</span>
+          </button>
+          <button type="button" class="chip-action" id="flipbook-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+            <span>Flipbook 5s</span>
+          </button>
+          <button type="button" class="chip-mix" id="mix-style-btn" aria-label="Shuffle template picks" title="Shuffle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+        </div>
+
+        <div class="hub-ldr-row" role="radiogroup" aria-label="LDR room size">
+          <span class="hub-ldr-label">LDR:</span>
+          <div class="segmented segmented-sm" id="ldr-size-seg">
+            <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" data-room-size="2">2 people</button>
+            <button type="button" class="seg-btn" role="radio" aria-checked="false" data-room-size="3">3 people</button>
+            <button type="button" class="seg-btn" role="radio" aria-checked="false" data-room-size="4">4 people</button>
+          </div>
+        </div>
+
+        <p class="said" id="said" role="status"></p>
+        <div class="found" id="found-strips"></div>
+      </div>
+
+      <p class="look">Drag left or right. Click any strip to preview &amp; launch in Studio.</p>
+
+      <ul class="menu" aria-label="Quick menu">
+        <li>
+          <a href="#top" id="menu-home">
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span>
+            <span>Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="#explore" id="menu-gallery">
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span>Gallery</span>
+          </a>
+        </li>
+        <li>
+          <button type="button" id="tutorial-open-btn" aria-haspopup="dialog">
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.3"/><circle cx="12" cy="16.8" r=".7" fill="currentColor"/></svg></span>
+            <span>Tutorial</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" id="feedback-open-btn" aria-haspopup="dialog">
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span>Feedback</span>
+          </button>
+        </li>
+      </ul>
+
+      <footer class="foot">
+        <div>
+          <a href="/foto-ldr/">LDR photos</a>
+          <a href="/photobooth-online/">Guide</a>
+          <a href="/faq/">FAQ</a>
+          <button type="button" id="faq-open-btn">Tips &amp; Privacy</button>
+        </div>
+        <p>© Snap Booth · Photos are processed locally on your device</p>
+        <div>
+          <button type="button" id="motion-toggle" aria-pressed="false">Pause motion</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- STUDIO -->
+  <main id="view-studio" class="view-studio" hidden>
+    <div class="mobile-step-bar" role="tablist" aria-label="Booth workflow steps">
+      <button type="button" class="step-tab is-active" data-step="capture" role="tab" aria-selected="true">1. Photos <span class="step-count" id="mobile-slot-count">0/4</span></button>
+      <button type="button" class="step-tab" data-step="style" role="tab" aria-selected="false">2. Style</button>
+      <button type="button" class="step-tab" data-step="save" role="tab" aria-selected="false">3. Save</button>
+    </div>
+    <div class="studio-head">
+      <div class="studio-head-left">
+        <button type="button" class="btn-text" id="studio-back-btn">← Back</button>
+        <p class="studio-title">Inside the booth</p>
+      </div>
+    </div>
+    <div class="studio-grid">
+      <section class="studio-col studio-capture-col is-mobile-active" id="panel-capture" aria-label="Capture or upload photos">
+        <div class="card sketch-panel">
+          <div class="panel-top-row">
+            <div class="segmented" role="group" aria-label="Input source">
+              <button type="button" class="seg-btn is-active" id="mode-camera-btn">Camera</button>
+              <button type="button" class="seg-btn" id="mode-upload-btn">Upload</button>
+            </div>
+            <div class="top-right-tools">
+              <button type="button" class="btn-text btn-demo" id="demo-fill-btn">Demo poses</button>
+              <button type="button" class="btn-text" id="clear-all-btn">Clear</button>
+            </div>
+          </div>
+          <div id="camera-stage" class="camera-stage">
+            <div class="viewfinder-box" id="viewfinder-box">
+              <video id="camera-video" autoplay playsinline muted></video>
+              <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span><span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+              <div class="vf-hud-top"><span class="vf-pill" id="vf-slot-indicator">SHOT 1 / 4</span><span class="vf-pill vf-filter-badge" id="vf-filter-indicator">Natural</span></div>
+              <div class="countdown-overlay" id="countdown-overlay" hidden><span class="countdown-num" id="countdown-num">3</span></div>
+              <div class="flash-curtain" id="flash-curtain"></div>
+              <div class="camera-overlay-state" id="camera-state-card">
+                <p class="camera-state-title" id="camera-state-title">Ready inside the booth</p>
+                <p class="camera-state-desc" id="camera-state-desc">Turn on your camera to pose, or switch to Upload to use photos from your device.</p>
+                <p class="camera-state-error" id="camera-state-error" role="alert" hidden></p>
+                <div class="camera-state-btns">
+                  <button type="button" class="btn btn-ink" id="start-camera-btn">Start Camera</button>
+                  <button type="button" class="btn btn-outline" id="fallback-upload-btn">Upload Instead</button>
+                </div>
+              </div>
+            </div>
+            <div class="camera-controls">
+              <div class="cam-toggles">
+                <button type="button" class="chip-btn" id="timer-cycle-btn">Timer: <strong id="timer-label">3s</strong></button>
+                <button type="button" class="chip-btn" id="flip-camera-btn">Flip Cam</button>
+                <button type="button" class="chip-btn" id="flash-toggle-btn" aria-pressed="false">Flash: Off</button>
+                <button type="button" class="chip-btn is-pressed" id="mirror-toggle-btn" aria-pressed="true">Mirror: On</button>
+              </div>
+              <div class="shutter-row">
+                <button type="button" class="btn btn-ink shutter-main-btn" id="shutter-auto-btn" disabled><span class="shutter-dot"></span><span id="shutter-auto-label">Snap 4-Shot Strip</span></button>
+                <button type="button" class="btn btn-outline shutter-single-btn" id="shutter-single-btn" disabled>Snap 1</button>
+              </div>
+            </div>
+          </div>
+          <div id="upload-stage" class="upload-stage" hidden>
+            <label class="dropzone" id="upload-dropzone" for="multi-file-input">
+              <input type="file" id="multi-file-input" accept="image/*" multiple hidden>
+              <span class="dropzone-icon">[ + ]</span>
+              <span class="dropzone-title">Drop photos here or tap to choose</span>
+              <span class="dropzone-sub">Select 1–4 photos from phone gallery, tablet, or computer</span>
+            </label>
+          </div>
+          <div class="slots-section">
+            <div class="slots-header"><span class="section-label">Strip Frames</span><span class="slots-hint" id="slots-hint">Tap any slot to retake, upload, or crop</span></div>
+            <div class="slots-tray" id="slots-tray"></div>
+            <input type="file" id="single-slot-file-input" accept="image/*" hidden>
+            <div class="slot-editor" id="slot-editor" hidden>
+              <div class="slot-editor-head">
+                <strong id="slot-editor-title">Frame 1</strong>
+                <div class="slot-editor-actions">
+                  <button type="button" class="btn-mini" id="slot-retake-btn">Retake Cam</button>
+                  <button type="button" class="btn-mini" id="slot-upload-btn">Replace File</button>
+                  <button type="button" class="btn-mini btn-mini-danger" id="slot-clear-btn">Remove</button>
+                  <button type="button" class="btn-mini" id="slot-close-editor-btn">Done</button>
+                </div>
+              </div>
+              <div class="slot-sliders">
+                <label class="slider-field"><span>Zoom</span><input type="range" id="crop-zoom-input" min="1" max="2.2" step="0.05" value="1"></label>
+                <label class="slider-field"><span>Left / Right</span><input type="range" id="crop-panx-input" min="-1" max="1" step="0.05" value="0"></label>
+                <label class="slider-field"><span>Up / Down</span><input type="range" id="crop-pany-input" min="-1" max="1" step="0.05" value="0"></label>
+              </div>
+            </div>
+          </div>
+          <div class="mobile-next-wrap"><button type="button" class="btn btn-ink full-width-btn" id="mobile-to-style-btn">Next: Style Your Strip →</button></div>
+        </div>
+      </section>
+      <aside class="studio-col studio-style-col" id="panel-style" aria-label="Strip template and download">
+        <div class="style-layout">
+          <div class="strip-preview-mat" id="strip-preview-mat">
+            <div class="strip-canvas-wrap" id="strip-canvas-wrap"><canvas id="strip-preview-canvas" width="360" height="1080"></canvas></div>
+            <p class="preview-note">Live print preview · Click a photo slot on the strip to edit</p>
+          </div>
+          <div class="card sketch-panel style-controls-card" id="style-controls-card">
+            <ol class="style-stepper" aria-label="Strip styling steps">
+              <li><button type="button" class="style-step-btn is-active" data-style-step="template" aria-current="step"><span class="style-step-num">1</span><span class="style-step-name">Template</span></button></li>
+              <li><button type="button" class="style-step-btn" data-style-step="look"><span class="style-step-num">2</span><span class="style-step-name">Look</span></button></li>
+              <li><button type="button" class="style-step-btn" data-style-step="backdrop"><span class="style-step-num">3</span><span class="style-step-name">Backdrop</span></button></li>
+              <li><button type="button" class="style-step-btn" data-style-step="save"><span class="style-step-num">4</span><span class="style-step-name">Save</span></button></li>
+            </ol>
+            <div class="style-panel" data-style-panel="template">
+              <div class="control-block">
+                <div class="block-head"><span class="section-label">Choose a Strip</span>
+                  <div class="segmented segmented-sm" role="group" aria-label="Number of frames">
+                    <button type="button" class="seg-btn" id="shots-3-btn">3 Shots</button>
+                    <button type="button" class="seg-btn is-active" id="shots-4-btn">4 Shots</button>
+                  </div>
+                </div>
+                <div class="template-grid" id="template-grid"></div>
+                <label class="caption-field" for="strip-caption-input">
+                  <span class="section-label">Strip Caption / Title (Optional)</span>
+                  <input type="text" id="strip-caption-input" maxlength="28" placeholder="e.g. our song, Besties 2026…">
+                </label>
+              </div>
+            </div>
+            <div class="style-panel" data-style-panel="look" hidden>
+              <div class="control-block"><span class="section-label">Paper Tone</span><div class="paper-swatches" id="paper-swatches"></div></div>
+              <div class="control-block"><span class="section-label">Film Filter</span><div class="filter-row" id="filter-row"></div></div>
+            </div>
+            <div class="style-panel" data-style-panel="backdrop" hidden>
+              <div class="control-block"><span class="section-label">Studio Backdrop</span><div class="backdrop-grid" id="backdrop-grid"></div><p class="backdrop-status" id="backdrop-status"></p></div>
+            </div>
+            <div class="style-panel export-block" data-style-panel="save" id="export-block" hidden>
+              <span class="section-label">Save Your Strip</span>
+              <button type="button" class="btn btn-ink full-width-btn" id="download-strip-btn">Download Photo PNG</button>
+              <button type="button" class="btn btn-outline full-width-btn" id="download-hd-btn">Download HD (3×) <span class="hd-badge">Free</span></button>
+              <div class="export-grid">
+                <button type="button" class="btn btn-outline" id="download-gif-btn">GIF</button>
+                <button type="button" class="btn btn-outline" id="download-video-btn">Video 5s</button>
+                <button type="button" class="btn btn-outline" id="print-sheet-btn">Full Preview</button>
+                <button type="button" class="btn btn-outline" id="share-strip-btn">Share</button>
+              </div>
+              <p class="export-hint" id="export-status" role="status"></p>
+            </div>
+            <div class="style-step-nav">
+              <button type="button" class="btn btn-outline" id="style-prev-btn">← Back</button>
+              <button type="button" class="btn btn-ink" id="style-next-btn">Next: Look →</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- FLIPBOOK -->
+  <main id="view-flipbook" class="view-flipbook" hidden>
+    <div class="flip-wrap sketch-panel card">
+      <div class="flip-head"><button type="button" class="btn-text" id="flip-back-btn">← Back</button><p class="section-label">Flipbook · 5 seconds</p></div>
+      <div class="viewfinder-box flip-box"><video id="flip-video" autoplay playsinline muted></video>
+        <div class="camera-overlay-state" id="flip-state"><p class="camera-state-title">Ready to move?</p><p class="camera-state-desc">Allow your camera, then record 5 seconds of motion.</p><div class="camera-state-btns"><button type="button" class="btn btn-ink" id="flip-start-cam">Start Camera</button></div></div>
+        <div class="flip-count" id="flip-count" hidden>5</div>
+      </div>
+      <video id="flip-playback" controls playsinline loop hidden class="flip-playback"></video>
+      <div class="flip-actions">
+        <button type="button" class="btn btn-ink" id="flip-record-btn" disabled>Record 5 Seconds</button>
+        <button type="button" class="btn btn-outline" id="flip-download-btn" disabled>Download Video</button>
+      </div>
+      <p class="export-hint" id="flip-status" role="status"></p>
+    </div>
+  </main>
+</div>
+
+<!-- LIGHTBOX DIALOG -->
+<dialog id="view" aria-labelledby="viewText">
+  <img id="viewImg" alt="">
+  <div class="row">
+    <p id="viewText"></p>
+    <button type="button" class="pill" id="viewUse">Use This Template →</button>
+    <button type="button" class="shut" id="viewShut">Close</button>
+  </div>
+</dialog>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="ldr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ldr-modal-title">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="ldr-modal-title">LDR Mode · Real-Time</h2><button type="button" class="btn-text modal-close" data-close="ldr-modal">Close [×]</button></div>
+
+    <div id="ldr-setup-view">
+      <p class="modal-sub">Shoot together with 2–4 people on separate phones with a synced countdown and one combined strip.</p>
+      <label class="caption-field" for="ldr-name-input" style="margin-top:0;margin-bottom:12px">
+        <span class="section-label">Display Name</span>
+        <input type="text" id="ldr-name-input" maxlength="24" placeholder="e.g. Maya, Alex…">
+      </label>
+      <button type="button" class="btn btn-ink full-width-btn" id="ldr-create-live-btn">Create Live Room</button>
+      <div class="ldr-divider"><span>or join a room</span></div>
+      <div class="ldr-join-row">
+        <input type="text" class="ldr-input" id="ldr-join-code-input" maxlength="12" placeholder="SNAP-XXXX">
+        <button type="button" class="btn btn-outline" id="ldr-join-live-btn">Join</button>
+      </div>
+      <button type="button" class="btn btn-outline full-width-btn" id="ldr-demo-btn" style="margin-top:12px">Try Demo Room (1 Device)</button>
+    </div>
+
+    <div id="ldr-lobby-view" hidden>
+      <div class="room-code-box">
+        <div>
+          <span style="display:block;margin-bottom:2px">ROOM CODE</span>
+          <strong id="ldr-room-code">SNAP-0000</strong>
+        </div>
+        <span class="ldr-badge is-host" id="ldr-count-pill">1 / 2</span>
+      </div>
+      <ul class="ldr-roster" id="ldr-roster" aria-live="polite"></ul>
+      <div class="ldr-actions-row">
+        <button type="button" class="btn btn-outline" id="ldr-copy-btn">Copy Link</button>
+        <button type="button" class="btn btn-outline" id="ldr-wa-btn">WhatsApp</button>
+      </div>
+      <div class="modal-stack" style="margin-top:10px">
+        <button type="button" class="btn btn-ink full-width-btn" id="ldr-start-btn">Start Synced Shoot</button>
+        <button type="button" class="btn btn-ink full-width-btn" id="ldr-ready-btn" hidden>Tap Ready</button>
+        <button type="button" class="btn-text" id="ldr-leave-btn" style="text-align:center">Leave Room</button>
+      </div>
+    </div>
+
+    <p class="export-hint" id="ldr-demo-note" role="status" style="text-align:center"></p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="feedback-modal" hidden role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+  <div class="modal-card feedback-card">
+    <div class="modal-head"><h2 id="feedback-modal-title">Send Feedback</h2><button type="button" class="btn-text modal-close" data-close="feedback-modal">Close [×]</button></div>
+    <form id="feedback-form" novalidate>
+      <fieldset class="feedback-types"><legend class="section-label">TYPE</legend>
+        <label><input type="radio" name="type" value="saran" checked> Suggestion</label>
+        <label><input type="radio" name="type" value="bug"> Bug report</label>
+        <label><input type="radio" name="type" value="lain"> Other</label>
+      </fieldset>
+      <label class="section-label" for="feedback-message">MESSAGE</label>
+      <textarea id="feedback-message" rows="5" maxlength="1000" required placeholder="Share a feature idea, new template request, or issue you found…"></textarea>
+      <span class="feedback-count" id="feedback-count">0 / 1000</span>
+      <label class="section-label" for="feedback-contact">CONTACT (OPTIONAL)</label>
+      <input id="feedback-contact" type="text" maxlength="80" placeholder="@username or email">
+      <button type="submit" class="btn btn-ink full-width-btn" style="margin-top:10px">SEND</button>
+      <p class="feedback-status" id="feedback-status" role="status"></p>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="faq-modal" hidden role="dialog" aria-modal="true" aria-labelledby="faq-modal-title">
+  <div class="modal-card faq-card">
+    <div class="modal-head"><h2 id="faq-modal-title">Tips &amp; Privacy</h2><button type="button" class="btn-text modal-close" data-close="faq-modal">Close [×]</button></div>
+    <div class="faq-body">
+      <p><strong>Your Photos Stay Private:</strong> Camera capture, uploaded photos, filters, backdrops, and photo strip exports all run 100% locally in your browser. Nothing is uploaded to any server.</p>
+      <p><strong>Camera &amp; Upload:</strong> Allow camera access when prompted, or switch to Upload anytime. Tap any frame slot to zoom, adjust crop, or retake a single shot.</p>
+      <p><strong>Saving on Any Device:</strong> Works on iPhone, Android, iPad, and laptop. If an in-app browser blocks downloads, open in Chrome or Safari, or press &amp; hold the finished strip and choose Save.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tutorial-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+  <div class="modal-card tutorial-card">
+    <div class="modal-head"><h2 id="tutorial-title">How to Use Snap Booth</h2><button type="button" class="btn-text modal-close" data-close="tutorial-modal">Close [×]</button></div>
+    <div class="segmented tutorial-tabs" role="tablist">
+      <button type="button" class="seg-btn is-active" data-tut-tab="solo" role="tab" aria-selected="true">Solo / Camera</button>
+      <button type="button" class="seg-btn" data-tut-tab="ldr" role="tab" aria-selected="false">LDR Mode</button>
+    </div>
+    <div class="tut-stage" id="tut-stage"></div>
+    <p class="tut-step-count" id="tut-step-count">Step 1 of 8</p>
+    <h3 class="tut-title" id="tut-title">Start from the landing screen</h3>
+    <p class="tut-desc" id="tut-desc">Tap <b>Start Booth</b> for live camera capture, or <b>Upload</b> to pick photos from your gallery.</p>
+    <div class="tut-nav">
+      <button type="button" class="btn btn-outline" id="tut-prev">← BACK</button>
+      <span class="tut-dots" id="tut-dots"></span>
+      <button type="button" class="btn btn-ink" id="tut-next">NEXT →</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="print-modal" hidden role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+  <div class="modal-card print-card">
+    <div class="modal-head"><h2 id="print-modal-title">Your Snap Booth Strip</h2><button type="button" class="btn-text modal-close" data-close="print-modal">Close [×]</button></div>
+    <div class="modal-preview-tabs">
+      <button type="button" class="modal-tab-btn is-active" id="modal-tab-photo">Photo Strip</button>
+      <button type="button" class="modal-tab-btn" id="modal-tab-gif">Animated GIF</button>
+      <button type="button" class="modal-tab-btn" id="modal-tab-video">Video 5s</button>
+    </div>
+    <div class="print-slot-chute"><div class="chute-lip"></div><div class="printed-img-wrap">
+      <img id="printed-strip-img" alt="Finished Snap Booth photo strip ready to save">
+      <div id="printed-gif-wrap" hidden><canvas id="printed-gif-canvas" width="360" height="900"></canvas></div>
+      <video id="printed-video-el" playsinline loop autoplay muted controls hidden></video>
+    </div></div>
+    <p class="print-mobile-tip">Download not working? <strong>Press and hold the strip image</strong> above, then choose <strong>Save</strong> / <strong>Add to Photos</strong>.</p>
+    <p class="modal-save-status" id="modal-save-status" role="status"></p>
+    <div class="modal-foot-actions">
+      <button type="button" class="btn btn-ink" id="modal-download-btn">Download PNG</button>
+      <button type="button" class="btn btn-ink" id="modal-download-gif-btn">Download GIF</button>
+      <button type="button" class="btn btn-ink" id="modal-download-video-btn">Download Video</button>
+      <button type="button" class="btn btn-outline" id="modal-share-btn">Share / Save</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

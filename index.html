@@ -1,0 +1,513 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Snap Booth — Photobooth Online Gratis di Browser</title>
+<meta name="description" content="Photobooth online gratis di browser. Foto pakai kamera atau upload, pilih template strip, filter, dan latar, lalu unduh photo strip HD.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Snap Booth">
+<meta property="og:title" content="Snap Booth — Photobooth Online Gratis di Browser">
+<meta property="og:description" content="12 template editorial, 14 latar studio, filter film, dan Mode LDR real-time. Ekspor photo strip HD & GIF gratis langsung di browser.">
+<meta property="og:image" content="https://snapbooth.studio/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Snap Booth — Photobooth Online Gratis di Browser">
+<meta name="twitter:description" content="12 template editorial, 14 latar studio, filter film, dan Mode LDR real-time. Ekspor photo strip HD & GIF gratis.">
+<meta name="twitter:image" content="https://snapbooth.studio/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <!-- FIXED TOP BAR -->
+  <header class="bar">
+    <div class="bar-left">
+      <button type="button" class="mark" id="nav-home-btn" aria-label="Kembali ke beranda Snap Booth">
+        <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="2" y="2" width="22" height="22" rx="5"/>
+          <rect x="6.5" y="5.5" width="13" height="6.5" rx="1.5"/>
+          <rect x="6.5" y="14" width="13" height="6.5" rx="1.5"/>
+        </svg>
+        <span class="mark-label">SNAP BOOTH</span>
+      </button>
+    </div>
+
+    <div class="switch" role="group" aria-label="Mode tampilan">
+      <button type="button" id="mCreate" aria-pressed="true"><span>Booth</span></button>
+      <button type="button" id="mExplore" aria-pressed="false"><span>Galeri</span></button>
+    </div>
+
+    <div class="top-utilities">
+      <span class="live-badge"><span class="live-dot"></span><span><strong id="live-count">1</strong> <span class="live-label-text">online</span></span></span>
+      <span class="lang-switch" role="group" aria-label="Bahasa / Language">
+        <a href="/" data-lang="id" aria-current="true">ID</a>
+        <a href="/en/" data-lang="en">EN</a>
+      </span>
+      <button type="button" class="top-icon-btn" id="sound-toggle-btn" aria-pressed="true" aria-label="Suara">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <span class="sound-text">On</span>
+      </button>
+      <button type="button" class="top-cta-btn" id="top-start-btn">Mulai Foto</button>
+    </div>
+  </header>
+
+  <div class="lang-hint" id="lang-hint" hidden>
+    <a href="/">Lihat versi Indonesia</a>
+    <button type="button" id="lang-hint-x" aria-label="Tutup">×</button>
+  </div>
+
+  <!-- LANDING -->
+  <main id="view-landing" class="view-landing">
+    <!-- 1. OPENING -->
+    <section class="hero" id="top">
+      <div class="open">
+        <h1 class="vh">Snap Booth — Photobooth Online Gratis di Browser</h1>
+        <div class="word" id="wordmark" aria-hidden="true"></div>
+        <div class="fly" id="fly-layer" aria-hidden="true"></div>
+
+        <p class="note n0">Foto pakai<br>kamera/upload</p>
+        <p class="note n1">Strip HD gratis<br>di browser</p>
+        <p class="note n2">Privasi lokal<br>100% di HP</p>
+
+        <div class="cta">
+          <button type="button" class="pill" id="booth-enter-btn">
+            <span>Mulai Foto</span>
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg>
+          </button>
+          <button type="button" class="pill pill-ghost" id="landing-upload-btn">Upload</button>
+        </div>
+
+        <p class="pitch">Photobooth online<br>gratis langsung<br>di browser</p>
+        <p class="strap"><i>01</i><span>Tanpa install · Tanpa daftar · Privasi lokal</span></p>
+
+        <ul class="tags">
+          <li class="star" aria-hidden="true"><svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 0l1.5 4.5L12 6 7.5 7.5 6 12 4.5 7.5 0 6l4.5-1.5Z"/></svg></li>
+          <li>Camera &amp; Upload</li>
+          <li class="brk" aria-hidden="true"></li>
+          <li>LDR 2–4 Orang</li>
+          <li>Flipbook 5s</li>
+        </ul>
+
+        <p class="still" aria-hidden="true">Scroll ke bawah ↓</p>
+      </div>
+    </section>
+
+    <!-- 2. HEADLINE & RIBBON -->
+    <section class="how" id="how">
+      <div class="stage">
+        <div class="ribbon-layer" id="ribbon-layer" aria-hidden="true"></div>
+        <h2 class="big" id="big-headline">
+          <span class="ln"><span class="in">Strip yang</span></span>
+          <span class="ln"><span class="in">buat momen</span></span>
+          <span class="ln"><span class="in">bertahan</span></span>
+        </h2>
+        <a class="side" href="#explore" id="side-gallery-link">
+          <span class="ring" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5"/></svg></span>
+          <span class="lines">Lihat<br>galeri<br>strip</span>
+        </a>
+        <p class="capL lines">Filter, kertas, dan latar&#10;diatur satu per satu.</p>
+        <p class="capR lines">Unduh PNG HD, GIF,&#10;atau video 5 detik.</p>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE STRIP WALL & TEMPLATE/MODE HUB -->
+    <section class="make" id="create">
+      <div class="wall" id="explore" aria-label="Galeri template strip Snap Booth"></div>
+      <div class="dim"></div>
+      <div class="dim2"></div>
+
+      <div class="desk">
+        <h2 class="lines" id="wt">Mau bikin&#10;strip apa?</h2>
+        <p id="wp">Cari gaya template &amp; filter, atau langsung pilih mode booth.</p>
+
+        <form class="box" id="form" autocomplete="off">
+          <label class="vh" for="prompt">Cari template atau filter strip</label>
+          <input id="prompt" type="text" maxlength="120" enterkeyhint="search" placeholder="Cari: mono, vintage, love, denim…">
+          <button class="pill" type="submit" id="prompt-submit">Cari</button>
+          <span class="run" aria-hidden="true"><i></i></span>
+        </form>
+
+        <div class="chips" role="group" aria-label="Pilih mode booth">
+          <button type="button" class="chip-action chip-action-primary" id="landing-camera-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Kamera</span>
+          </button>
+          <button type="button" class="chip-action" id="hub-upload-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload</span>
+          </button>
+          <button type="button" class="chip-action" id="ldr-create-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Mode LDR</span>
+          </button>
+          <button type="button" class="chip-action" id="flipbook-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+            <span>Flipbook 5s</span>
+          </button>
+          <button type="button" class="chip-mix" id="mix-style-btn" aria-label="Acak rekomendasi template" title="Acak template">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+        </div>
+
+        <div class="hub-ldr-row" role="radiogroup" aria-label="Jumlah orang Mode LDR">
+          <span class="hub-ldr-label">LDR:</span>
+          <div class="segmented segmented-sm" id="ldr-size-seg">
+            <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" data-room-size="2">2 orang</button>
+            <button type="button" class="seg-btn" role="radio" aria-checked="false" data-room-size="3">3 orang</button>
+            <button type="button" class="seg-btn" role="radio" aria-checked="false" data-room-size="4">4 orang</button>
+          </div>
+        </div>
+
+        <p class="said" id="said" role="status"></p>
+        <div class="found" id="found-strips"></div>
+      </div>
+
+      <p class="look">Geser ke kiri atau kanan. Klik strip untuk melihat &amp; langsung pakai template.</p>
+
+      <ul class="menu" aria-label="Menu cepat">
+        <li>
+          <a href="#top" id="menu-home">
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></span>
+            <span>Utama</span>
+          </a>
+        </li>
+        <li>
+          <a href="#explore" id="menu-gallery">
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span>Galeri</span>
+          </a>
+        </li>
+        <li>
+          <button type="button" id="tutorial-open-btn" aria-haspopup="dialog">
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.3"/><circle cx="12" cy="16.8" r=".7" fill="currentColor"/></svg></span>
+            <span>Cara Pakai</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" id="feedback-open-btn" aria-haspopup="dialog">
+            <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span>Masukan</span>
+          </button>
+        </li>
+      </ul>
+
+      <footer class="foot">
+        <div>
+          <a href="/foto-ldr/">Foto LDR</a>
+          <a href="/photobooth-online/">Panduan</a>
+          <a href="/faq/">FAQ</a>
+          <button type="button" id="faq-open-btn">Tips &amp; Privasi</button>
+        </div>
+        <p>© Snap Booth · Foto diproses lokal di perangkatmu</p>
+        <div>
+          <button type="button" id="motion-toggle" aria-pressed="false">Hentikan animasi</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- STUDIO -->
+  <main id="view-studio" class="view-studio" hidden>
+    <div class="mobile-step-bar" role="tablist" aria-label="Langkah booth">
+      <button type="button" class="step-tab is-active" data-step="capture" role="tab" aria-selected="true">1. Foto <span class="step-count" id="mobile-slot-count">0/4</span></button>
+      <button type="button" class="step-tab" data-step="style" role="tab" aria-selected="false">2. Desain</button>
+      <button type="button" class="step-tab" data-step="save" role="tab" aria-selected="false">3. Simpan</button>
+    </div>
+    <div class="studio-head">
+      <div class="studio-head-left">
+        <button type="button" class="btn-text" id="studio-back-btn">← Kembali</button>
+        <p class="studio-title">Di dalam booth</p>
+      </div>
+    </div>
+    <div class="studio-grid">
+      <section class="studio-col studio-capture-col is-mobile-active" id="panel-capture" aria-label="Ambil atau upload foto">
+        <div class="card sketch-panel">
+          <div class="panel-top-row">
+            <div class="segmented" role="group" aria-label="Sumber foto">
+              <button type="button" class="seg-btn is-active" id="mode-camera-btn">Kamera</button>
+              <button type="button" class="seg-btn" id="mode-upload-btn">Upload</button>
+            </div>
+            <div class="top-right-tools">
+              <button type="button" class="btn-text btn-demo" id="demo-fill-btn">Pose demo</button>
+              <button type="button" class="btn-text" id="clear-all-btn">Hapus</button>
+            </div>
+          </div>
+          <div id="camera-stage" class="camera-stage">
+            <div class="viewfinder-box" id="viewfinder-box">
+              <video id="camera-video" autoplay playsinline muted></video>
+              <span class="vf-corner vf-tl"></span><span class="vf-corner vf-tr"></span><span class="vf-corner vf-bl"></span><span class="vf-corner vf-br"></span>
+              <div class="vf-hud-top"><span class="vf-pill" id="vf-slot-indicator">FOTO 1 / 4</span><span class="vf-pill vf-filter-badge" id="vf-filter-indicator">Natural</span></div>
+              <div class="countdown-overlay" id="countdown-overlay" hidden><span class="countdown-num" id="countdown-num">3</span></div>
+              <div class="flash-curtain" id="flash-curtain"></div>
+              <div class="camera-overlay-state" id="camera-state-card">
+                <p class="camera-state-title" id="camera-state-title">Siap di dalam booth</p>
+                <p class="camera-state-desc" id="camera-state-desc">Nyalakan kamera untuk berpose, atau pindah ke Upload untuk memakai foto dari galeri.</p>
+                <p class="camera-state-error" id="camera-state-error" role="alert" hidden></p>
+                <div class="camera-state-btns">
+                  <button type="button" class="btn btn-ink" id="start-camera-btn">Nyalakan Kamera</button>
+                  <button type="button" class="btn btn-outline" id="fallback-upload-btn">Upload Foto</button>
+                </div>
+              </div>
+            </div>
+            <div class="camera-controls">
+              <div class="cam-toggles">
+                <button type="button" class="chip-btn" id="timer-cycle-btn">Timer: <strong id="timer-label">3s</strong></button>
+                <button type="button" class="chip-btn" id="flip-camera-btn">Balik Kamera</button>
+                <button type="button" class="chip-btn" id="flash-toggle-btn" aria-pressed="false">Flash: Off</button>
+                <button type="button" class="chip-btn is-pressed" id="mirror-toggle-btn" aria-pressed="true">Cermin: On</button>
+              </div>
+              <div class="shutter-row">
+                <button type="button" class="btn btn-ink shutter-main-btn" id="shutter-auto-btn" disabled><span class="shutter-dot"></span><span id="shutter-auto-label">Ambil 4 Foto Otomatis</span></button>
+                <button type="button" class="btn btn-outline shutter-single-btn" id="shutter-single-btn" disabled>Ambil 1</button>
+              </div>
+            </div>
+          </div>
+          <div id="upload-stage" class="upload-stage" hidden>
+            <label class="dropzone" id="upload-dropzone" for="multi-file-input">
+              <input type="file" id="multi-file-input" accept="image/*" multiple hidden>
+              <span class="dropzone-icon">[ + ]</span>
+              <span class="dropzone-title">Letakkan foto di sini atau ketuk untuk pilih</span>
+              <span class="dropzone-sub">Pilih 1–4 foto dari galeri HP, tablet, atau laptop</span>
+            </label>
+          </div>
+          <div class="slots-section">
+            <div class="slots-header"><span class="section-label">Frame Strip</span><span class="slots-hint" id="slots-hint">Ketuk slot untuk ulang, ganti, atau crop</span></div>
+            <div class="slots-tray" id="slots-tray"></div>
+            <input type="file" id="single-slot-file-input" accept="image/*" hidden>
+            <div class="slot-editor" id="slot-editor" hidden>
+              <div class="slot-editor-head">
+                <strong id="slot-editor-title">Frame 1</strong>
+                <div class="slot-editor-actions">
+                  <button type="button" class="btn-mini" id="slot-retake-btn">Foto Ulang</button>
+                  <button type="button" class="btn-mini" id="slot-upload-btn">Ganti File</button>
+                  <button type="button" class="btn-mini btn-mini-danger" id="slot-clear-btn">Hapus</button>
+                  <button type="button" class="btn-mini" id="slot-close-editor-btn">Selesai</button>
+                </div>
+              </div>
+              <div class="slot-sliders">
+                <label class="slider-field"><span>Zoom</span><input type="range" id="crop-zoom-input" min="1" max="2.2" step="0.05" value="1"></label>
+                <label class="slider-field"><span>Kiri / Kanan</span><input type="range" id="crop-panx-input" min="-1" max="1" step="0.05" value="0"></label>
+                <label class="slider-field"><span>Atas / Bawah</span><input type="range" id="crop-pany-input" min="-1" max="1" step="0.05" value="0"></label>
+              </div>
+            </div>
+          </div>
+          <div class="mobile-next-wrap"><button type="button" class="btn btn-ink full-width-btn" id="mobile-to-style-btn">Lanjut: Atur Strip →</button></div>
+        </div>
+      </section>
+      <aside class="studio-col studio-style-col" id="panel-style" aria-label="Template strip dan unduh">
+        <div class="style-layout">
+          <div class="strip-preview-mat" id="strip-preview-mat">
+            <div class="strip-canvas-wrap" id="strip-canvas-wrap"><canvas id="strip-preview-canvas" width="360" height="1080"></canvas></div>
+            <p class="preview-note">Pratinjau langsung · Ketuk foto di strip untuk edit</p>
+          </div>
+          <div class="card sketch-panel style-controls-card" id="style-controls-card">
+            <ol class="style-stepper" aria-label="Langkah desain strip">
+              <li><button type="button" class="style-step-btn is-active" data-style-step="template" aria-current="step"><span class="style-step-num">1</span><span class="style-step-name">Template</span></button></li>
+              <li><button type="button" class="style-step-btn" data-style-step="look"><span class="style-step-num">2</span><span class="style-step-name">Gaya</span></button></li>
+              <li><button type="button" class="style-step-btn" data-style-step="backdrop"><span class="style-step-num">3</span><span class="style-step-name">Latar</span></button></li>
+              <li><button type="button" class="style-step-btn" data-style-step="save"><span class="style-step-num">4</span><span class="style-step-name">Simpan</span></button></li>
+            </ol>
+            <div class="style-panel" data-style-panel="template">
+              <div class="control-block">
+                <div class="block-head"><span class="section-label">Pilih Strip</span>
+                  <div class="segmented segmented-sm" role="group" aria-label="Jumlah foto">
+                    <button type="button" class="seg-btn" id="shots-3-btn">3 Foto</button>
+                    <button type="button" class="seg-btn is-active" id="shots-4-btn">4 Foto</button>
+                  </div>
+                </div>
+                <div class="template-grid" id="template-grid"></div>
+                <label class="caption-field" for="strip-caption-input">
+                  <span class="section-label">Teks / Judul Strip (Opsional)</span>
+                  <input type="text" id="strip-caption-input" maxlength="28" placeholder="Misal: our song, Besties 2026…">
+                </label>
+              </div>
+            </div>
+            <div class="style-panel" data-style-panel="look" hidden>
+              <div class="control-block"><span class="section-label">Warna Kertas</span><div class="paper-swatches" id="paper-swatches"></div></div>
+              <div class="control-block"><span class="section-label">Filter Film</span><div class="filter-row" id="filter-row"></div></div>
+            </div>
+            <div class="style-panel" data-style-panel="backdrop" hidden>
+              <div class="control-block"><span class="section-label">Latar Studio</span><div class="backdrop-grid" id="backdrop-grid"></div><p class="backdrop-status" id="backdrop-status"></p></div>
+            </div>
+            <div class="style-panel export-block" data-style-panel="save" id="export-block" hidden>
+              <span class="section-label">Simpan Strip Kamu</span>
+              <button type="button" class="btn btn-ink full-width-btn" id="download-strip-btn">Download Foto PNG</button>
+              <button type="button" class="btn btn-outline full-width-btn" id="download-hd-btn">Download HD (3×) <span class="hd-badge">Gratis</span></button>
+              <div class="export-grid">
+                <button type="button" class="btn btn-outline" id="download-gif-btn">GIF</button>
+                <button type="button" class="btn btn-outline" id="download-video-btn">Video 5s</button>
+                <button type="button" class="btn btn-outline" id="print-sheet-btn">Pratinjau</button>
+                <button type="button" class="btn btn-outline" id="share-strip-btn">Bagikan</button>
+              </div>
+              <p class="export-hint" id="export-status" role="status"></p>
+            </div>
+            <div class="style-step-nav">
+              <button type="button" class="btn btn-outline" id="style-prev-btn">← Kembali</button>
+              <button type="button" class="btn btn-ink" id="style-next-btn">Lanjut: Gaya →</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- FLIPBOOK -->
+  <main id="view-flipbook" class="view-flipbook" hidden>
+    <div class="flip-wrap sketch-panel card">
+      <div class="flip-head"><button type="button" class="btn-text" id="flip-back-btn">← Kembali</button><p class="section-label">Flipbook · 5 detik</p></div>
+      <div class="viewfinder-box flip-box"><video id="flip-video" autoplay playsinline muted></video>
+        <div class="camera-overlay-state" id="flip-state"><p class="camera-state-title">Siap bergerak?</p><p class="camera-state-desc">Izinkan kamera, lalu rekam 5 detik gerakmu.</p><div class="camera-state-btns"><button type="button" class="btn btn-ink" id="flip-start-cam">Nyalakan Kamera</button></div></div>
+        <div class="flip-count" id="flip-count" hidden>5</div>
+      </div>
+      <video id="flip-playback" controls playsinline loop hidden class="flip-playback"></video>
+      <div class="flip-actions">
+        <button type="button" class="btn btn-ink" id="flip-record-btn" disabled>Rekam 5 Detik</button>
+        <button type="button" class="btn btn-outline" id="flip-download-btn" disabled>Download Video</button>
+      </div>
+      <p class="export-hint" id="flip-status" role="status"></p>
+    </div>
+  </main>
+</div>
+
+<!-- LIGHTBOX DIALOG -->
+<dialog id="view" aria-labelledby="viewText">
+  <img id="viewImg" alt="">
+  <div class="row">
+    <p id="viewText"></p>
+    <button type="button" class="pill" id="viewUse">Pakai Template Ini →</button>
+    <button type="button" class="shut" id="viewShut">Tutup</button>
+  </div>
+</dialog>
+
+<!-- MODALS -->
+<div class="modal-backdrop" id="ldr-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ldr-modal-title">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="ldr-modal-title">Mode LDR · Real-Time</h2><button type="button" class="btn-text modal-close" data-close="ldr-modal">Tutup [×]</button></div>
+
+    <div id="ldr-setup-view">
+      <p class="modal-sub">Foto bareng 2–4 orang dari HP berbeda dengan countdown sinkron dan satu strip gabungan.</p>
+      <label class="caption-field" for="ldr-name-input" style="margin-top:0;margin-bottom:12px">
+        <span class="section-label">Nama Tampilan</span>
+        <input type="text" id="ldr-name-input" maxlength="24" placeholder="Misal: Raka, Dinda…">
+      </label>
+      <button type="button" class="btn btn-ink full-width-btn" id="ldr-create-live-btn">Buat Room Baru</button>
+      <div class="ldr-divider"><span>atau gabung room</span></div>
+      <div class="ldr-join-row">
+        <input type="text" class="ldr-input" id="ldr-join-code-input" maxlength="12" placeholder="SNAP-XXXX">
+        <button type="button" class="btn btn-outline" id="ldr-join-live-btn">Gabung</button>
+      </div>
+      <button type="button" class="btn btn-outline full-width-btn" id="ldr-demo-btn" style="margin-top:12px">Coba Demo Room (1 Perangkat)</button>
+    </div>
+
+    <div id="ldr-lobby-view" hidden>
+      <div class="room-code-box">
+        <div>
+          <span style="display:block;margin-bottom:2px">KODE ROOM</span>
+          <strong id="ldr-room-code">SNAP-0000</strong>
+        </div>
+        <span class="ldr-badge is-host" id="ldr-count-pill">1 / 2</span>
+      </div>
+      <ul class="ldr-roster" id="ldr-roster" aria-live="polite"></ul>
+      <div class="ldr-actions-row">
+        <button type="button" class="btn btn-outline" id="ldr-copy-btn">Salin Link</button>
+        <button type="button" class="btn btn-outline" id="ldr-wa-btn">WhatsApp</button>
+      </div>
+      <div class="modal-stack" style="margin-top:10px">
+        <button type="button" class="btn btn-ink full-width-btn" id="ldr-start-btn">Mulai Foto Bareng</button>
+        <button type="button" class="btn btn-ink full-width-btn" id="ldr-ready-btn" hidden>Saya Siap</button>
+        <button type="button" class="btn-text" id="ldr-leave-btn" style="text-align:center">Keluar Room</button>
+      </div>
+    </div>
+
+    <p class="export-hint" id="ldr-demo-note" role="status" style="text-align:center"></p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="feedback-modal" hidden role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+  <div class="modal-card feedback-card">
+    <div class="modal-head"><h2 id="feedback-modal-title">Kirim Masukan</h2><button type="button" class="btn-text modal-close" data-close="feedback-modal">Tutup [×]</button></div>
+    <form id="feedback-form" novalidate>
+      <fieldset class="feedback-types"><legend class="section-label">JENIS</legend>
+        <label><input type="radio" name="type" value="saran" checked> Saran</label>
+        <label><input type="radio" name="type" value="bug"> Lapor bug</label>
+        <label><input type="radio" name="type" value="lain"> Lainnya</label>
+      </fieldset>
+      <label class="section-label" for="feedback-message">PESAN</label>
+      <textarea id="feedback-message" rows="5" maxlength="1000" required placeholder="Ceritakan ide fitur, template baru, atau kendala yang kamu temui…"></textarea>
+      <span class="feedback-count" id="feedback-count">0 / 1000</span>
+      <label class="section-label" for="feedback-contact">KONTAK (OPSIONAL)</label>
+      <input id="feedback-contact" type="text" maxlength="80" placeholder="@username atau email">
+      <button type="submit" class="btn btn-ink full-width-btn" style="margin-top:10px">KIRIM</button>
+      <p class="feedback-status" id="feedback-status" role="status"></p>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="faq-modal" hidden role="dialog" aria-modal="true" aria-labelledby="faq-modal-title">
+  <div class="modal-card faq-card">
+    <div class="modal-head"><h2 id="faq-modal-title">Tips &amp; Privasi</h2><button type="button" class="btn-text modal-close" data-close="faq-modal">Tutup [×]</button></div>
+    <div class="faq-body">
+      <p><strong>Foto Tetap Pribadi:</strong> Pengambilan kamera, upload foto, filter, latar, dan ekspor photo strip berjalan 100% lokal di browser kamu. Foto tidak pernah diunggah ke server mana pun.</p>
+      <p><strong>Kamera &amp; Upload:</strong> Izinkan akses kamera saat diminta, atau gunakan mode Upload kapan saja. Ketuk slot foto untuk zoom, atur posisi, atau foto ulang satu frame.</p>
+      <p><strong>Simpan di Semua Perangkat:</strong> Mendukung iPhone, Android, iPad, dan laptop. Jika browser dalam aplikasi memblokir unduhan, buka di Chrome/Safari atau tekan lama hasil strip lalu pilih Simpan.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="tutorial-modal" hidden role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+  <div class="modal-card tutorial-card">
+    <div class="modal-head"><h2 id="tutorial-title">Cara Pakai Snap Booth</h2><button type="button" class="btn-text modal-close" data-close="tutorial-modal">Tutup [×]</button></div>
+    <div class="segmented tutorial-tabs" role="tablist">
+      <button type="button" class="seg-btn is-active" data-tut-tab="solo" role="tab" aria-selected="true">Foto Biasa</button>
+      <button type="button" class="seg-btn" data-tut-tab="ldr" role="tab" aria-selected="false">Mode LDR</button>
+    </div>
+    <div class="tut-stage" id="tut-stage"></div>
+    <p class="tut-step-count" id="tut-step-count">Langkah 1 dari 8</p>
+    <h3 class="tut-title" id="tut-title">Mulai dari halaman depan</h3>
+    <p class="tut-desc" id="tut-desc">Tekan <b>Mulai Foto</b> untuk kamera langsung, atau <b>Upload</b> untuk memilih foto dari galeri.</p>
+    <div class="tut-nav">
+      <button type="button" class="btn btn-outline" id="tut-prev">← KEMBALI</button>
+      <span class="tut-dots" id="tut-dots"></span>
+      <button type="button" class="btn btn-ink" id="tut-next">LANJUT →</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="print-modal" hidden role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+  <div class="modal-card print-card">
+    <div class="modal-head"><h2 id="print-modal-title">Strip Snap Booth Kamu</h2><button type="button" class="btn-text modal-close" data-close="print-modal">Tutup [×]</button></div>
+    <div class="modal-preview-tabs">
+      <button type="button" class="modal-tab-btn is-active" id="modal-tab-photo">Foto Strip</button>
+      <button type="button" class="modal-tab-btn" id="modal-tab-gif">GIF Animasi</button>
+      <button type="button" class="modal-tab-btn" id="modal-tab-video">Video 5s</button>
+    </div>
+    <div class="print-slot-chute"><div class="chute-lip"></div><div class="printed-img-wrap">
+      <img id="printed-strip-img" alt="Hasil photo strip Snap Booth siap disimpan">
+      <div id="printed-gif-wrap" hidden><canvas id="printed-gif-canvas" width="360" height="900"></canvas></div>
+      <video id="printed-video-el" playsinline loop autoplay muted controls hidden></video>
+    </div></div>
+    <p class="print-mobile-tip">Download belum jalan? <strong>Tekan lama gambar strip</strong> di atas lalu pilih <strong>Simpan</strong> / <strong>Tambahkan ke Foto</strong>.</p>
+    <p class="modal-save-status" id="modal-save-status" role="status"></p>
+    <div class="modal-foot-actions">
+      <button type="button" class="btn btn-ink" id="modal-download-btn">Download PNG</button>
+      <button type="button" class="btn btn-ink" id="modal-download-gif-btn">Download GIF</button>
+      <button type="button" class="btn btn-ink" id="modal-download-video-btn">Download Video</button>
+      <button type="button" class="btn btn-outline" id="modal-share-btn">Bagikan</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
